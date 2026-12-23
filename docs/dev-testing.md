@@ -25,7 +25,7 @@
 `tools/sync-webroot.sh` 把 `webui/` 复制到已安装模块的 `webroot/`，保持安装器设置的属主 `root:root`、权限 644 与 SELinux 上下文 `u:object_r:system_file:s0`；加 `--module` 同时同步 `service.sh`、`action.sh`、`scripts/*.sh`（755）。之后在 WebUI 里刷新即可。
 
 - 这会让设备上的模块与已安装的 zip 不一致；发布前的验证要重新构建并安装 zip。
-- **当前状态（2026-12-23）**：设备上安装的是 `v0.4` 分支构建的 zip（`v0.0.0-dev`），没有开发同步。
+- **当前状态（2026-12-23）**：设备上安装的是 GitHub Release 的 `v0.4.0` 正式版（带 `updateJson`，管理器会提示更新），没有开发同步。
 
 ## 模拟残留路由规则
 
