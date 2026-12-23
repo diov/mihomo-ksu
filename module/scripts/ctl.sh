@@ -33,6 +33,7 @@ start() {
     echo "mihomo is already running (pid $pid)"
     return 0
   fi
+  "$MODDIR/scripts/egress.sh" clean
   mkdir -p "${LOG%/*}"
   # Via the environment rather than -secret: argv is visible to adb shell through ps.
   # Append so that logrotate.sh can truncate the log under the running core.

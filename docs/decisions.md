@@ -168,3 +168,12 @@ KernelSU / APatch 模块：开机后台运行 mihomo，以 Tun 模式做全局�
   - `Proxy` 是手动选节点的组：只用 `include-all` 列出所有节点，不包含地区组。没有记住的选择时默认选第一个节点；一个节点都没有时组里只有 mihomo 的 `empty-fallback` 占位 `COMPATIBLE`，它本身就是直连，效果等于 DIRECT。[已验证 via MetaCubeX/mihomo v1.19.34 `adapter/outboundgroup/parser.go`、`groupbase.go` `GetProxies`、`selector.go` `selectedProxy`，`adapter/outbound/direct.go` `NewCompatible`]
   - 否决：`Proxy` 列出地区组并默认选第一个地区（v0.3 开发中一度采用 `HK`）。订阅里没有该地区的节点时，默认出口就是空组的占位，用户得自己去面板改。
   - 否决的备选：base 保留少量常用服务组。用户想加或换组时仍要整体覆盖 `proxy-groups`，问题没有解决。
+
+## 12. 残留的默认网络规则：启动前清理，WebUI 提示
+
+- **问题**：netd 拆除接口后可能留下指向空表的 ip rule。sing-tun 在 Android 上取第一条掩码为 `0xFFFF` 的规则所指的表作为默认网络，表为空就认为没有网络，不再往后找 [已验证 via MetaCubeX/sing-tun v0.4.29 `monitor_android.go`]。结果是没有出口网卡，DNS 与拨号全部失败；只重启 mihomo 无效，删掉残留规则再重启后恢复。[已验证 via adb，2026-12-23，作者设备：`rmnet_data3` 拆除后残留 5 条指向表 1027 的规则] netd 为什么会留下规则没有查明。
+- **判据**（`scripts/egress.sh`）：掩码为 `0xffff`，且表没有登记在 `/data/misc/net/rt_tables`，且表在 IPv4、IPv6 下都没有路由。
+  - netd 拆除接口时把它从该文件删去 [已验证 via AOSP `system/netd/server/RouteController.cpp` `updateTableNamesFile()`]。只看表为空会误删正在连接的网络：它的规则先于路由出现。规则也略早于登记，所以隔 1 秒复查后才删。
+  - 必须用 `/system/bin/ip`：busybox 的 `ip` 不读该文件，表号一律显示为数字，而 KSU 的开机脚本默认用 busybox 的命令。[已验证 via adb]
+- **处理**：`ctl.sh start` 启动内核前清理；WebUI 状态卡片提示，由用户点"重启"恢复。不做后台自动修复：要多一个常驻检测，而且会自动断开现有连接。
+- 否决的备选：配置里写死 `interface-name`。出口会在移动数据的多个接口与 Wi-Fi 之间切换，写死后一切换就断网。

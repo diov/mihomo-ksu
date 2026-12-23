@@ -18,6 +18,8 @@ export default {
   'status.controller.desc': '内核在运行，但 API（127.0.0.1:9090）无法访问，面板和保存后的热重载都不可用。常见原因是端口被其他程序占用。',
   'status.tun.title': 'Tun 未启动',
   'status.tun.desc': '内核在运行，但流量没有经过 mihomo。常见原因是另一个 Tun 代理模块正在运行，请在管理器中禁用它后点击"重启"。',
+  'status.egress.title': '找不到出口网络',
+  'status.egress.desc': '系统留下了失效的路由规则，点击"重启"清理并恢复。',
   'status.logTail': '日志末尾（20 行）',
   'status.privateDns': '私人 DNS 未关闭（当前：{mode}），可能绕过 DNS 劫持。请在系统设置的网络选项中关闭。',
   'status.privateDnsMode.null': '自动',

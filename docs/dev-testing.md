@@ -25,7 +25,22 @@
 `tools/sync-webroot.sh` 把 `webui/` 复制到已安装模块的 `webroot/`，保持安装器设置的属主 `root:root`、权限 644 与 SELinux 上下文 `u:object_r:system_file:s0`；加 `--module` 同时同步 `service.sh`、`action.sh`、`scripts/*.sh`（755）。之后在 WebUI 里刷新即可。
 
 - 这会让设备上的模块与已安装的 zip 不一致；发布前的验证要重新构建并安装 zip。
-- **当前状态（2026-11-13）**：设备上安装的是 GitHub Release 的 `v0.3.0` 正式版（带 `updateJson`，管理器会提示更新），没有开发同步。
+- **当前状态（2026-12-23）**：设备上安装的是 `v0.4` 分支构建的 zip（`v0.0.0-dev`），没有开发同步。
+
+## 模拟残留路由规则
+
+用于验证 decisions #12。表 1999 对应的接口不存在，规则排在所有同类规则之前：
+
+```sh
+ip -4 rule add pref 28000 fwmark 0x0/0xffff iif lo table 1999
+# 任何路由变化都会让运行中的 mihomo 重新检测出口；用一条不影响流量的测试路由触发
+ip route add unreachable 203.0.113.0/24 table 1998; ip route del unreachable 203.0.113.0/24 table 1998
+```
+
+- 日志出现 `default interface lost by monitor` 即已复现断网。不要用重启来触发：`ctl.sh start` 会先清理规则。
+- 手动撤销：`ip -4 rule del pref 28000`，再触发一次重新检测。
+- 管理器中的"操作"按钮：KernelSU Next 模块列表里，卡片底部左侧的终端图标；上方的"执行"只是标签，**同一行右侧是卸载按钮**，点击前先截图核对坐标。
+- 测试结束（包括中途失败）必须撤销模拟规则、关闭飞行模式，并确认能联网。
 
 ## WebView 调试（在页面里执行 JS）
 

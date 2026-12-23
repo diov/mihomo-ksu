@@ -1,4 +1,4 @@
-import { api, ctl, corePid, logTail, openDashboard, privateDnsMode } from './device.js';
+import { api, ctl, corePid, egressBlocked, logTail, openDashboard, privateDnsMode } from './device.js';
 import { t } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
@@ -15,6 +15,7 @@ async function check() {
   }
   const configs = await api('GET', '/configs');
   if (!configs.tun?.enable) return { problem: 'tun', pid };
+  if (await egressBlocked()) return { problem: 'egress', pid };
   return { pid };
 }
 

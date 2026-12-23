@@ -103,6 +103,11 @@ export async function ctl(action) {
   return (await exec(`${MODDIR}/scripts/ctl.sh ${action}`)).errno;
 }
 
+// egress.sh check exits 0 when a stale routing rule keeps mihomo from finding the network.
+export async function egressBlocked() {
+  return (await exec(`${MODDIR}/scripts/egress.sh check`)).errno === 0;
+}
+
 export async function corePid() {
   return (await readFile(`${DATA}/mihomo.pid`)).trim();
 }
